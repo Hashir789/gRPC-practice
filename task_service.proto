@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package task_service;
+
+// Task definition
+message Task {
+    string id = 1;
+    string description = 2;
+    int32 processing_time = 3;  // in seconds
+    UserTier user_tier = 4;
+    int64 created_at = 5;  // timestamp
+    int64 priority_score = 6;  // calculated priority
+}
+
+// User tier enum
+enum UserTier {
+    FREE = 0;
+    PAID = 1;
+}
+
+// Task assignment request
+message AssignTaskRequest {
+    string agent_id = 1;
+}
+
+// Task assignment response
+message AssignTaskResponse {
+    bool success = 1;
+    Task task = 2;
+    string message = 3;
+}
+
+// Task completion request
+message CompleteTaskRequest {
+    string agent_id = 1;
+    string task_id = 2;
+    bool success = 3;
+    string result = 4;
+}
+
+// Task completion response
+message CompleteTaskResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// Add task request
+message AddTaskRequest {
+    Task task = 1;
+}
+
+// Add task response
+message AddTaskResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// Get queue status request
+message GetQueueStatusRequest {
+}
+
+// Get queue status response
+message GetQueueStatusResponse {
+    int32 queue_size = 1;
+    repeated Task pending_tasks = 2;
+}
+
+// Task Distribution Service
+service TaskDistributor {
+    rpc AssignTask(AssignTaskRequest) returns (AssignTaskResponse);
+    rpc CompleteTask(CompleteTaskRequest) returns (CompleteTaskResponse);
+    rpc AddTask(AddTaskRequest) returns (AddTaskResponse);
+    rpc GetQueueStatus(GetQueueStatusRequest) returns (GetQueueStatusResponse);
+}
+
+// Agent Service
+service Agent {
+    rpc ProcessTask(Task) returns (CompleteTaskRequest);
+}
